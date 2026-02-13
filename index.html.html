@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>❤️ Love RPG ❤️</title>
+
+<style>
+
+/* RESET */
+
+html,body{
+margin:0;
+padding:0;
+width:100%;
+height:100%;
+overflow:hidden;
+font-family:Verdana;
+image-rendering:pixelated;
+background:#020202;
+}
+
+/* START */
+
+#startScreen{
+position:absolute;
+width:100%;
+height:100%;
+background:radial-gradient(circle,#111,#000);
+display:flex;
+justify-content:center;
+align-items:center;
+z-index:50;
+}
+
+#startBtn{
+padding:28px 55px;
+font-size:34px;
+border:none;
+border-radius:50px;
+background:white;
+cursor:pointer;
+color:#111;
+box-shadow:0 0 30px pink;
+animation:glow 2s infinite;
+position:absolute;
+}
+
+@keyframes glow{
+0%{box-shadow:0 0 15px white;}
+50%{box-shadow:0 0 45px hotpink;}
+100%{box-shadow:0 0 15px white;}
+}
+
+/* GAME */
+
+#game{
+display:none;
+width:100%;
+height:100%;
+background:#051405;
+position:relative;
+overflow:hidden;
+}
+
+/* MAP */
+
+#map{
+position:absolute;
+width:4500px;
+height:4500px;
+background:
+radial-gradient(circle at 20% 30%,#2f7d32 0%,#1b5e20 40%),
+radial-gradient(circle at 70% 60%,#388e3c 0%,#1b5e20 45%),
+radial-gradient(circle at 50% 50%,#2e7d32 0%,#0b3d0b 60%);
+background-size:512px 512px;
+}
+
+/* DARKNESS */
+
+#darkness{
+position:fixed;
+inset:0;
+pointer-events:none;
+background:radial-gradient(circle at center,
+transparent 120px,
+rgba(0,0,0,0.85) 280px);
+z-index:5;
+}
+
+/* PLAYER */
+
+#player{
+position:absolute;
+width:40px;
+height:60px;
+z-index:4;
+}
+
+/* HEAD */
+
+#head{
+position:absolute;
+width:24px;
+height:24px;
+background:#ffccaa;
+left:8px;
+top:6px;
+border-radius:6px;
+border:2px solid #00000030;
+}
+
+/* HELMET */
+
+#helmet{
+position:absolute;
+width:26px;
+height:12px;
+background:#bbb;
+left:7px;
+top:2px;
+border-radius:3px;
+}
+
+/* BODY */
+
+#body{
+position:absolute;
+width:22px;
+height:26px;
+background:#1976d2;
+left:9px;
+top:28px;
+border-radius:4px;
+box-shadow:0 4px rgba(0,0,0,0.4);
+}
+
+/* ARMS */
+
+.arm{
+position:absolute;
+width:6px;
+height:22px;
+background:#1976d2;
+top:30px;
+border-radius:3px;
+}
+
+#armL{ left:0; }
+#armR{ right:0; }
+
+/* LEGS */
+
+.leg{
+position:absolute;
+width:8px;
+height:20px;
+background:#0d47a1;
+top:48px;
+border-radius:3px;
+}
+
+#legL{ left:10px; }
+#legR{ right:10px; }
+
+/* PICKAXE */
+
+#pickaxe{
+position:absolute;
+width:5px;
+height:32px;
+background:#ddd;
+right:-8px;
+top:26px;
+transform:rotate(25deg);
+border-radius:2px;
+}
+
+/* WALK */
+
+.walk #armL{ animation:arm .35s infinite alternate; }
+.walk #armR{ animation:arm .35s infinite alternate-reverse; }
+
+.walk #legL{ animation:leg .35s infinite alternate; }
+.walk #legR{ animation:leg .35s infinite alternate-reverse; }
+
+@keyframes arm{
+from{transform:rotate(15deg);}
+to{transform:rotate(-15deg);}
+}
+
+@keyframes leg{
+from{transform:rotate(-15deg);}
+to{transform:rotate(15deg);}
+}
+
+/* TREES */
+
+.tree{
+position:absolute;
+width:70px;
+height:90px;
+background:#2e7d32;
+border-radius:50% 50% 35% 35%;
+box-shadow:0 10px #1b5e20;
+z-index:2;
+}
+
+.tree:after{
+content:"";
+position:absolute;
+width:20px;
+height:45px;
+background:#5d4037;
+left:25px;
+top:55px;
+}
+
+/* ROCK */
+
+.rock{
+position:absolute;
+width:42px;
+height:32px;
+background:#777;
+border-radius:8px;
+box-shadow:0 6px #444;
+z-index:2;
+}
+
+/* HEART */
+
+.heart{
+position:absolute;
+font-size:28px;
+cursor:pointer;
+text-shadow:0 2px black;
+z-index:3;
+animation:float 2s infinite alternate;
+}
+
+@keyframes float{
+from{transform:translateY(0);}
+to{transform:translateY(-6px);}
+}
+
+/* UI */
+
+#ui{
+position:fixed;
+top:15px;
+left:15px;
+background:rgba(0,0,0,.7);
+color:white;
+padding:12px 22px;
+border-radius:12px;
+font-size:16px;
+z-index:10;
+}
+
+/* END */
+
+#endScreen{
+display:none;
+position:absolute;
+width:100%;
+height:100%;
+background:radial-gradient(circle,#200,#000);
+color:white;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+text-align:center;
+z-index:20;
+}
+
+#endScreen h1{
+color:pink;
+font-size:48px;
+}
+
+.confetti{
+position:absolute;
+width:10px;
+height:10px;
+animation:fall 4s linear infinite;
+}
+
+@keyframes fall{
+from{top:-10px;}
+to{top:110%;}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- START -->
+
+<div id="startScreen">
+<button id="startBtn">CLICK ME</button>
+</div>
+
+<!-- GAME -->
+
+<div id="game">
+
+<div id="ui">
+❤️ Level: <span id="lvl">1</span>/99
+</div>
+
+<div id="map">
+
+<div id="player">
+
+<div id="helmet"></div>
+<div id="head"></div>
+
+<div id="armL" class="arm"></div>
+<div id="armR" class="arm"></div>
+
+<div id="body"></div>
+
+<div id="legL" class="leg"></div>
+<div id="legR" class="leg"></div>
+
+<div id="pickaxe"></div>
+
+</div>
+
+</div>
+
+<div id="darkness"></div>
+
+</div>
+
+<!-- END -->
+
+<div id="endScreen">
+
+<h1>💖 LOW JU 💖</h1>
+<h2>Wbiłeś 99 lvl miłości!</h2>
+<p>❤️</p>
+<p>tugeder forewer 💕</p>
+
+</div>
+
+<script>
+
+/* START */
+
+let clicks=0;
+const btn=document.getElementById("startBtn");
+
+/* MUSIC */
+
+const music=new Audio("https://cdn.pixabay.com/audio/2022/03/15/audio_4b7e3f9b8f.mp3");
+music.loop=true;
+music.volume=0.5;
+
+btn.onclick=()=>{
+
+clicks++;
+
+if(clicks<3){
+
+btn.style.left=Math.random()*(window.innerWidth-200)+"px";
+btn.style.top=Math.random()*(window.innerHeight-120)+"px";
+
+}else{
+
+document.getElementById("startScreen").style.display="none";
+
+/* START MUSIC */
+music.play().catch(()=>{});
+
+startGame();
+
+}
+
+};
+
+/* GAME */
+
+const game=document.getElementById("game");
+const map=document.getElementById("map");
+const player=document.getElementById("player");
+const darkness=document.getElementById("darkness");
+
+let px=2200, py=2200;
+let speed=4;
+
+let level=1;
+let exp=0;
+
+const lvlSpan=document.getElementById("lvl");
+
+/* START GAME */
+
+function startGame(){
+
+game.style.display="block";
+
+/* WORLD */
+
+for(let i=0;i<120;i++)spawnTree();
+for(let i=0;i<80;i++)spawnRock();
+for(let i=0;i<15;i++)spawnHeart();
+
+setInterval(spawnHeart,3000); // AUTO RESPAWN ❤️❤️❤️
+
+}
+
+/* OBJECTS */
+
+function spawnTree(){
+
+let t=document.createElement("div");
+t.className="tree";
+
+t.style.left=Math.random()*4300+"px";
+t.style.top=Math.random()*4300+"px";
+
+map.appendChild(t);
+}
+
+function spawnRock(){
+
+let r=document.createElement("div");
+r.className="rock";
+
+r.style.left=Math.random()*4300+"px";
+r.style.top=Math.random()*4300+"px";
+
+map.appendChild(r);
+}
+
+function spawnHeart(){
+
+let h=document.createElement("div");
+h.className="heart";
+h.innerHTML="❤️";
+
+h.style.left=Math.random()*4300+"px";
+h.style.top=Math.random()*4300+"px";
+
+h.onclick=()=>{
+
+exp++;
+
+h.remove();
+
+if(exp%2===0){ // faster leveling
+level++;
+lvlSpan.textContent=level;
+}
+
+if(level>=99){
+endGame();
+}else{
+spawnHeart();
+}
+
+};
+
+map.appendChild(h);
+}
+
+/* MOVE */
+
+let keys={};
+
+window.onkeydown=e=>keys[e.key]=true;
+window.onkeyup=e=>keys[e.key]=false;
+
+function loop(){
+
+let moving=false;
+
+if(keys.w||keys.ArrowUp){py-=speed;moving=true;}
+if(keys.s||keys.ArrowDown){py+=speed;moving=true;}
+if(keys.a||keys.ArrowLeft){px-=speed;moving=true;player.style.transform="scaleX(-1)";}
+if(keys.d||keys.ArrowRight){px+=speed;moving=true;player.style.transform="scaleX(1)";}
+
+player.classList.toggle("walk",moving);
+
+player.style.left=px+"px";
+player.style.top=py+"px";
+
+/* CAMERA */
+
+map.style.left=window.innerWidth/2-px+"px";
+map.style.top=window.innerHeight/2-py+"px";
+
+/* LIGHT */
+
+darkness.style.background=
+`radial-gradient(circle at ${window.innerWidth/2}px ${window.innerHeight/2}px,
+transparent 150px,
+rgba(0,0,0,.9) 320px)`;
+
+requestAnimationFrame(loop);
+}
+
+loop();
+
+/* END */
+
+function endGame(){
+
+game.style.display="none";
+const end=document.getElementById("endScreen");
+end.style.display="flex";
+
+for(let i=0;i<300;i++){
+
+let c=document.createElement("div");
+c.className="confetti";
+
+c.style.left=Math.random()*100+"%";
+c.style.background=`hsl(${Math.random()*360},80%,60%)`;
+c.style.animationDuration=2+Math.random()*3+"s";
+
+document.body.appendChild(c);
+}
+
+}
+
+</script>
+
+</body>
+</html>
